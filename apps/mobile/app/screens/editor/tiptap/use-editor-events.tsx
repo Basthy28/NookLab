@@ -80,6 +80,7 @@ import {
 } from "../../../utils/events";
 import { openLinkInBrowser } from "../../../utils/functions";
 import { fluidTabsRef } from "../../../utils/global-refs";
+import { NotesnookModule } from "../../../utils/notesnook-module";
 import { sleep } from "../../../utils/time";
 import AddReminder from "../../add-reminder";
 import ManageTags from "../../manage-tags";
@@ -689,15 +690,23 @@ export const useEditorEvents = (
           break;
         }
         case EditorEvents.copyToClipboard: {
-          const { text, html } = editorMessage.value as {
-            text: string;
-            html?: string;
-          };
-          // code blocks also send html but should stay plain text on mobile
-          if (html && isInternalLink(text)) Clipboard.setHTML(html, text);
-          else Clipboard.setString(text);
+          const val = editorMessage.value as
+            | string
+            | { text?: string; html?: string; toast?: string };
+          const text = typeof val === "string" ? val : val?.text || "";
+          const html = typeof val === "object" ? val?.html : undefined;
+          const toast = typeof val === "object" ? val?.toast : undefined;
+          // code blocks also send html but should stay plain text on mobile;
+          // NookLab Service Sheet copy explicitly passes a custom `toast`.
+          if (Platform.OS === "android" && html && toast) {
+            NotesnookModule.copyHtml(text, html);
+          } else if (html && isInternalLink(text)) {
+            Clipboard.setHTML(html, text);
+          } else {
+            Clipboard.setString(text);
+          }
           ToastManager.show({
-            message: strings.copied(),
+            message: toast || strings.copied(),
             type: "success"
           });
           break;

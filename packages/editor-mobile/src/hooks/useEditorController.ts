@@ -92,7 +92,7 @@ export type EditorController = {
   openLink: (url: string) => boolean;
   setTitlePlaceholder: React.Dispatch<React.SetStateAction<string>>;
   countWords: (ms: number) => void;
-  copyToClipboard: (text: string, html?: string) => void;
+  copyToClipboard: (text: string, html?: string, toast?: string) => void;
   getAttachmentData: (attachment: Partial<Attachment>) => Promise<string>;
   updateTab: () => void;
   loading: boolean;
@@ -475,8 +475,11 @@ export function useEditorController({
     return true;
   }, []);
 
-  const copyToClipboard = (text: string, html?: string) => {
-    post(EditorEvents.copyToClipboard, { text, html });
+  const copyToClipboard = (text: string, html?: string, toast?: string) => {
+    post(
+      EditorEvents.copyToClipboard,
+      html || toast ? { text, html, toast } : { text }
+    );
   };
 
   const getAttachmentData = (attachment: Partial<Attachment>) => {
