@@ -125,6 +125,12 @@ jobs:
       - name: Install, test, and build NookLab Web
         id: verify
         if: (steps.check.outputs.needs_sync == 'true' && steps.rebase.outputs.rebase_status == 'clean') || github.event_name == 'push' || inputs.force_check == true
+        env:
+          NN_API_HOST: https://notes.basthy.com/api
+          NN_AUTH_HOST: https://notes.basthy.com/auth
+          NN_SSE_HOST: https://notes.basthy.com/sse
+          NN_MONOGRAPH_HOST: https://notes.basthy.com/mono
+          NN_NOTESNOOK_HOST: https://notes.basthy.com
         shell: bash
         run: |
           set +e
